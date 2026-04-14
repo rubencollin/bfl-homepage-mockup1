@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brandformance Live — The Human Engagement Layer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --purple:       #6B21A8;
+      --purple-mid:   #7C3AED;
+      --purple-light: #A855F7;
+      --purple-pale:  #EDE9FE;
+      --purple-soft:  #F5F3FF;
+      --dark:         #0D0D14;
+      --dark-2:       #1A1A2E;
+      --mid:          #3D3D50;
+      --gray:         #6B7280;
+      --rule:         #E5E7EB;
+      --white:        #FFFFFF;
+      --off:          #F9F8FF;
+      --serif:        'DM Serif Display', Georgia, serif;
+      --sans:         'Inter', Helvetica, Arial, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--sans); color: var(--dark); background: var(--white); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    a { text-decoration: none; color: inherit; }
+
+    /* ─── REUSABLE ─────────────────────────────────────────── */
+    .section-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--purple); margin-bottom: 14px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-label::before { content: ''; display: block; width: 24px; height: 2px; background: var(--purple); }
+    .section-headline { font-family: var(--serif); font-size: clamp(34px, 4vw, 52px); line-height: 1.12; color: var(--dark); margin-bottom: 16px; }
+    .section-sub { font-size: 16px; color: var(--gray); line-height: 1.75; max-width: 560px; }
+    .btn-primary {
+      background: var(--purple); color: white; padding: 14px 28px;
+      border-radius: 6px; font-weight: 600; font-size: 14px;
+      display: inline-flex; align-items: center; gap: 8px;
+      transition: background 0.15s, transform 0.1s; cursor: pointer; border: none;
+    }
+    .btn-primary:hover { background: var(--purple-mid); transform: translateY(-1px); }
+    .btn-ghost {
+      color: var(--purple); font-size: 14px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px;
+      border-bottom: 1.5px solid var(--purple-pale); padding-bottom: 2px;
+      transition: border-color 0.15s;
+    }
+    .btn-ghost:hover { border-color: var(--purple); }
+
+    /* ─── NAV ──────────────────────────────────────────────── */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(255,255,255,0.97); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--rule);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 52px; height: 68px;
+    }
+    .nav-logo { display: flex; align-items: center; gap: 10px; }
+    .nav-logo-mark {
+      width: 36px; height: 36px; background: var(--purple); border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-family: var(--serif); font-size: 16px; font-style: italic;
+    }
+    .nav-logo-text { display: flex; flex-direction: column; line-height: 1.15; }
+    .nav-logo-text strong { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--dark); }
+    .os-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 9px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--purple); background: var(--purple-soft); border: 1px solid var(--purple-pale);
+      padding: 2px 7px; border-radius: 20px; margin-top: 3px; cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .os-pill:hover { background: var(--purple-pale); border-color: var(--purple-light); }
+
+    .nav-links { display: flex; align-items: center; gap: 2px; list-style: none; }
+    .nav-links > li { position: relative; }
+    .nav-links > li > a {
+      display: flex; align-items: center; gap: 4px; padding: 8px 14px;
+      font-size: 13.5px; font-weight: 500; color: var(--mid); border-radius: 6px;
+      transition: background 0.15s, color 0.15s; cursor: pointer; white-space: nowrap;
+    }
+    .nav-links > li > a:hover, .nav-links > li:hover > a { background: var(--purple-soft); color: var(--purple); }
+    .chevron { font-size: 9px; opacity: 0.5; transition: transform 0.2s; }
+    .nav-links > li:hover > a .chevron { transform: rotate(180deg); }
+
+    .dropdown {
+      display: none; position: absolute; top: calc(100% + 8px); left: 0;
+      background: white; border: 1px solid var(--rule); border-radius: 12px;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.12); padding: 16px;
+      min-width: 520px; z-index: 200;
+    }
+    .dropdown.dd-wide { min-width: 640px; }
+    .nav-links > li:hover .dropdown { display: block; }
+    .dropdown-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 8px 12px; border-bottom: 1px solid var(--rule); margin-bottom: 12px;
+    }
+    .dropdown-header span { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gray); }
+    .dropdown-header a { font-size: 12px; font-weight: 600; color: var(--purple); }
+    .dd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .dd-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .dd-item {
+      padding: 14px; border-radius: 8px; border: 1px solid var(--rule);
+      transition: border-color 0.15s, background 0.15s; cursor: pointer;
+    }
+    .dd-item:hover { border-color: var(--purple); background: var(--purple-soft); }
+    .dd-item.featured {
+      grid-column: 1 / -1; background: var(--purple-soft);
+      border-color: var(--purple-pale);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .dd-item.featured:hover { border-color: var(--purple); }
+    .dd-tag { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--purple); margin-bottom: 3px; }
+    .dd-title { font-size: 13px; font-weight: 600; color: var(--dark); margin-bottom: 3px; }
+    .dd-desc { font-size: 11.5px; color: var(--gray); line-height: 1.4; }
+    .dd-arrow { color: var(--purple); font-size: 18px; flex-shrink: 0; margin-left: 16px; }
+    .dd-divider { grid-column: 1 / -1; border: none; border-top: 1px solid var(--rule); margin: 4px 0; }
+    .dd-section-label { grid-column: 1 / -1; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray); padding: 4px 8px 0; }
+
+    /* Our Work dropdown — case study cards */
+    .dd-case-featured {
+      grid-column: 1 / -1; display: flex; align-items: stretch; gap: 0;
+      border-radius: 10px; overflow: hidden; border: 1px solid var(--rule);
+      transition: border-color 0.15s; cursor: pointer;
+    }
+    .dd-case-featured:hover { border-color: var(--purple); }
+    .dd-case-featured-img {
+      width: 130px; flex-shrink: 0;
+      background: linear-gradient(135deg, #1e0a3c 0%, #2d1b69 100%);
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 16px; position: relative;
+    }
+    .dd-case-featured-img::after {
+      content: 'GITEX GLOBAL'; position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--serif); font-size: 11px; color: rgba(255,255,255,0.6);
+      text-align: center; letter-spacing: 0.1em; line-height: 1.3;
+    }
+    .dd-case-featured-body { padding: 16px 18px; display: flex; flex-direction: column; justify-content: center; background: var(--purple-soft); flex: 1; }
+    .dd-case-type { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--purple); margin-bottom: 4px; }
+    .dd-case-title { font-size: 13px; font-weight: 600; color: var(--dark); margin-bottom: 4px; line-height: 1.35; }
+    .dd-case-desc { font-size: 11.5px; color: var(--gray); line-height: 1.4; }
+    .dd-case-item {
+      padding: 13px 14px; border-radius: 8px; border: 1px solid var(--rule);
+      transition: border-color 0.15s, background 0.15s; cursor: pointer;
+    }
+    .dd-case-item:hover { border-color: var(--purple); background: var(--purple-soft); }
+    .dd-case-item .dd-case-type { font-size: 9.5px; }
+    .dd-case-item .dd-case-title { font-size: 12.5px; margin-bottom: 3px; }
+    .dd-case-item .dd-case-desc { font-size: 11px; }
+
+    .nav-cta {
+      background: var(--purple); color: white !important; padding: 10px 20px !important;
+      border-radius: 6px; font-weight: 600; font-size: 13.5px !important;
+      transition: background 0.15s !important;
+    }
+    .nav-cta:hover { background: var(--purple-mid) !important; color: white !important; }
+
+    /* ─── HERO ─────────────────────────────────────────────── */
+    .hero { padding-top: 68px; min-height: 100vh; display: grid; grid-template-columns: 52% 48%; }
+    .hero-left { display: flex; flex-direction: column; justify-content: center; padding: 80px 64px 80px 80px; }
+    .hero-eyebrow {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--purple); margin-bottom: 28px; display: flex; align-items: center; gap: 8px;
+    }
+    .hero-eyebrow::before { content: ''; display: block; width: 24px; height: 2px; background: var(--purple); }
+    .hero-headline { font-family: var(--serif); font-size: clamp(44px, 5vw, 66px); line-height: 1.1; color: var(--dark); margin-bottom: 30px; }
+    .hero-headline .hl { background: var(--purple-pale); border-radius: 4px; padding: 0 6px 2px; display: inline; }
+    .hero-sub { font-size: 17px; color: var(--mid); line-height: 1.75; max-width: 460px; margin-bottom: 44px; }
+    .hero-sub strong { color: var(--dark); font-weight: 600; }
+    .hero-actions { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+
+    .hero-right { position: relative; overflow: hidden; }
+    .hero-photo {
+      position: absolute; inset: 0;
+      background: url('https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&q=80') center/cover no-repeat;
+    }
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to right, rgba(255,255,255,0.1) 0%, transparent 30%),
+                  linear-gradient(to top, rgba(13,13,20,0.4) 0%, transparent 60%);
+    }
+    .hero-caption {
+      position: absolute; bottom: 40px; left: 36px; background: white;
+      border-radius: 10px; padding: 16px 20px; box-shadow: 0 8px 32px rgba(0,0,0,0.18); max-width: 280px;
+    }
+    .hero-caption .cap-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--purple); margin-bottom: 5px; }
+    .hero-caption .cap-text { font-family: var(--serif); font-size: 15px; color: var(--dark); line-height: 1.45; font-style: italic; }
+
+    /* ─── TRUST BAR ─────────────────────────────────────────── */
+    .trust-bar { background: var(--dark); padding: 18px 80px; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; }
+    .trust-item { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.5); padding: 4px 28px; }
+    .trust-item.lit { color: white; }
+    .trust-div { width: 1px; height: 14px; background: rgba(255,255,255,0.18); }
+
+    /* ─── CLIENT LOGOS ──────────────────────────────────────── */
+    .clients { padding: 56px 80px; background: white; border-bottom: 1px solid var(--rule); }
+    .clients-label {
+      text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--gray); margin-bottom: 36px;
+    }
+    .clients-row { display: flex; align-items: center; justify-content: center; gap: 0; flex-wrap: wrap; }
+    .client-logo {
+      padding: 14px 36px; border-right: 1px solid var(--rule);
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .client-logo:last-child { border-right: none; }
+    .client-logo:hover { opacity: 0.7; }
+    .client-logo-name {
+      font-family: var(--serif); font-size: 18px; color: var(--mid);
+      font-style: italic; letter-spacing: 0.02em; white-space: nowrap;
+    }
+    .client-logo-sub {
+      font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--gray); margin-top: 3px; text-align: center;
+    }
+    .client-logo-wrap { text-align: center; }
+
+    /* ─── WHAT DO YOU NEED ──────────────────────────────────── */
+    .needs { padding: 100px 80px; }
+    .needs-intro { margin-bottom: 56px; }
+    .needs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+
+    .needs-card {
+      border: 1.5px solid var(--rule); border-radius: 12px; padding: 36px 30px;
+      position: relative; transition: border-color 0.2s, box-shadow 0.2s; cursor: pointer; overflow: hidden;
+    }
+    .needs-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: var(--purple); transform: scaleX(0); transform-origin: left; transition: transform 0.25s;
+    }
+    .needs-card:hover { border-color: var(--purple); box-shadow: 0 8px 32px rgba(107,33,168,0.1); }
+    .needs-card:hover::before { transform: scaleX(1); }
+
+    .needs-card.curation-card {
+      grid-column: 1 / -1; background: var(--dark); border-color: transparent;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center;
+    }
+    .needs-card.curation-card::before { background: var(--purple-light); }
+    .needs-card.ecosystem-card {
+      grid-column: 1 / -1; background: var(--purple-soft); border-color: var(--purple-pale);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center;
+    }
+
+    .needs-icon { width: 48px; height: 48px; background: var(--purple-soft); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 20px; }
+    .needs-card.curation-card .needs-icon { background: rgba(168,85,247,0.15); }
+    .needs-format-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--purple); margin-bottom: 10px; }
+    .needs-card.curation-card .needs-format-label { color: var(--purple-light); }
+    .needs-quote { font-family: var(--serif); font-size: 21px; color: var(--dark); line-height: 1.3; margin-bottom: 12px; font-style: italic; }
+    .needs-card.curation-card .needs-quote { color: white; font-size: 24px; }
+    .needs-desc { font-size: 13.5px; color: var(--gray); line-height: 1.65; margin-bottom: 22px; }
+    .needs-card.curation-card .needs-desc { color: rgba(255,255,255,0.55); }
+    .needs-link { font-size: 13px; font-weight: 600; color: var(--purple); display: flex; align-items: center; gap: 6px; }
+    .needs-card.curation-card .needs-link { color: var(--purple-light); }
+
+    .curation-examples { display: flex; flex-direction: column; gap: 14px; }
+    .curation-example {
+      padding: 18px 20px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px; transition: border-color 0.2s, background 0.2s;
+    }
+    .curation-example:hover { border-color: rgba(168,85,247,0.4); background: rgba(107,33,168,0.15); }
+    .ce-tag { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--purple-light); margin-bottom: 5px; }
+    .ce-title { font-size: 13.5px; font-weight: 600; color: white; margin-bottom: 4px; }
+    .ce-desc { font-size: 12px; color: rgba(255,255,255,0.45); line-height: 1.5; }
+
+    .chain-item {
+      display: flex; align-items: flex-start; gap: 14px; padding: 14px 16px;
+      background: white; border-radius: 8px; border: 1px solid var(--rule); margin-bottom: 10px;
+    }
+    .chain-from { font-size: 12px; font-weight: 700; color: var(--purple); letter-spacing: 0.06em; white-space: nowrap; padding-top: 1px; }
+    .chain-arrow { color: var(--purple-light); font-size: 16px; flex-shrink: 0; padding-top: 1px; }
+    .chain-to { font-size: 12px; color: var(--mid); line-height: 1.45; }
+
+    /* ═══════════════════════════════════════════════════════
+       PROGRAMME CURATION — FLAGSHIP SECTION
+    ═══════════════════════════════════════════════════════ */
+    .curation { padding: 0; background: var(--dark); overflow: hidden; }
+    .curation-top { padding: 100px 80px 72px; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+    .curation .section-label { color: rgba(168,85,247,0.8); }
+    .curation .section-label::before { background: var(--purple-light); }
+    .curation .section-headline { color: white; font-size: clamp(38px, 4.5vw, 58px); margin-bottom: 24px; }
+    .curation-intro { font-size: 16px; color: rgba(255,255,255,0.55); line-height: 1.85; margin-bottom: 32px; }
+    .curation-intro strong { color: rgba(255,255,255,0.85); font-weight: 500; }
+    .cwwo-label { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.3); margin-bottom: 16px; }
+    .cwwo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .cwwo-item { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid rgba(255,255,255,0.07); border-radius: 8px; transition: border-color 0.2s, background 0.2s; }
+    .cwwo-item:hover { border-color: rgba(107,33,168,0.4); background: rgba(107,33,168,0.12); }
+    .cwwo-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--purple-light); flex-shrink: 0; }
+    .cwwo-text { font-size: 12.5px; color: rgba(255,255,255,0.55); }
+    .curation-right { padding-top: 8px; }
+    .curation-statement { font-family: var(--serif); font-size: 22px; font-style: italic; color: rgba(255,255,255,0.75); line-height: 1.55; margin-bottom: 36px; border-left: 3px solid var(--purple-mid); padding-left: 24px; }
+    .curation-modalities { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 36px; }
+    .modality-tag { padding: 8px 16px; border: 1px solid rgba(255,255,255,0.15); border-radius: 20px; font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.6); letter-spacing: 0.04em; transition: border-color 0.2s, color 0.2s; }
+    .modality-tag:hover { border-color: var(--purple-light); color: white; }
+    .btn-curation { display: inline-flex; align-items: center; gap: 8px; padding: 14px 28px; background: var(--purple); color: white; border-radius: 6px; font-weight: 600; font-size: 14px; transition: background 0.15s, transform 0.1s; }
+    .btn-curation:hover { background: var(--purple-mid); transform: translateY(-1px); }
+    .curation-scenarios { padding: 0 80px 100px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .scenario { border-radius: 16px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); transition: border-color 0.25s, transform 0.2s; }
+    .scenario:hover { border-color: rgba(107,33,168,0.5); transform: translateY(-4px); }
+    .scenario-header { padding: 36px 36px 28px; position: relative; overflow: hidden; }
+    .scenario-1 .scenario-header { background: linear-gradient(135deg, #1e0a3c 0%, #2d1b69 100%); }
+    .scenario-2 .scenario-header { background: linear-gradient(135deg, #0f1a2e 0%, #1a2f4a 100%); }
+    .scenario-type { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--purple-light); margin-bottom: 10px; }
+    .scenario-title { font-family: var(--serif); font-size: 24px; color: white; line-height: 1.25; margin-bottom: 14px; }
+    .scenario-theme { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: rgba(255,255,255,0.5); letter-spacing: 0.04em; }
+    .scenario-theme::before { content: '"'; font-size: 16px; color: var(--purple-light); }
+    .scenario-theme::after { content: '"'; font-size: 16px; color: var(--purple-light); }
+    .scenario-body { padding: 28px 36px 36px; background: rgba(255,255,255,0.03); }
+    .scenario-what-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.3); margin-bottom: 14px; }
+    .scenario-elements { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+    .scenario-el { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: rgba(255,255,255,0.6); line-height: 1.45; }
+    .scenario-el::before { content: '→'; color: var(--purple-light); flex-shrink: 0; margin-top: 1px; }
+    .scenario-footer { border-top: 1px solid rgba(255,255,255,0.06); padding-top: 18px; display: flex; align-items: center; justify-content: space-between; }
+    .scenario-for { font-size: 11px; color: rgba(255,255,255,0.3); }
+    .scenario-for strong { color: rgba(255,255,255,0.55); }
+    .scenario-link { font-size: 12px; font-weight: 600; color: var(--purple-light); }
+
+    /* ─── OUR PHILOSOPHY (Standard) ────────────────────────── */
+    .standard { background: var(--off); padding: 100px 80px; }
+    .standard-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+    .standard-pillars { display: flex; flex-direction: column; gap: 20px; }
+    .standard-pillar { padding: 26px 28px; border: 1.5px solid var(--rule); border-radius: 10px; background: white; transition: border-color 0.2s, box-shadow 0.2s; }
+    .standard-pillar:hover { border-color: var(--purple); box-shadow: 0 4px 20px rgba(107,33,168,0.08); }
+    .standard-pillar-num { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: var(--purple); margin-bottom: 8px; }
+    .standard-pillar-title { font-size: 15px; font-weight: 600; color: var(--dark); margin-bottom: 6px; }
+    .standard-pillar-body { font-size: 13px; color: var(--gray); line-height: 1.65; }
+    .standard-quote-block { background: var(--dark); border-radius: 12px; padding: 36px; margin-top: 24px; }
+    .standard-quote { font-family: var(--serif); font-size: 19px; font-style: italic; color: rgba(255,255,255,0.8); line-height: 1.6; border-left: 3px solid var(--purple-mid); padding-left: 24px; }
+
+    /* ─── TESTIMONIALS ──────────────────────────────────────── */
+    .testimonials { padding: 100px 80px; background: white; }
+    .testimonials-header { margin-bottom: 56px; }
+    .testimonials-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .testi-card {
+      padding: 36px 30px; border-radius: 14px; border: 1.5px solid var(--rule);
+      background: var(--off); position: relative; transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .testi-card:hover { border-color: var(--purple); box-shadow: 0 8px 32px rgba(107,33,168,0.08); }
+    .testi-card::before { content: '"'; font-family: var(--serif); font-size: 72px; color: var(--purple-pale); line-height: 0.8; display: block; margin-bottom: 16px; }
+    .testi-quote { font-family: var(--serif); font-size: 17px; font-style: italic; color: var(--dark); line-height: 1.65; margin-bottom: 28px; }
+    .testi-divider { width: 32px; height: 2px; background: var(--purple); margin-bottom: 16px; }
+    .testi-name { font-size: 13px; font-weight: 700; color: var(--dark); margin-bottom: 3px; }
+    .testi-role { font-size: 12px; color: var(--gray); }
+    .testi-client-tag {
+      display: inline-flex; align-items: center; gap: 5px; margin-top: 10px;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--purple); background: var(--purple-soft); padding: 3px 10px; border-radius: 20px;
+    }
+
+    /* ─── CAPABILITY ────────────────────────────────────────── */
+    .capability { padding: 100px 80px; background: var(--off); }
+    .capability-header { margin-bottom: 56px; display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: end; }
+    .capability-tracks { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    .track { background: white; border-radius: 16px; overflow: hidden; border: 1px solid var(--rule); transition: box-shadow 0.2s; }
+    .track:hover { box-shadow: 0 12px 48px rgba(107,33,168,0.1); }
+    .track-header { padding: 32px 32px 24px; border-bottom: 1px solid var(--rule); background: white; }
+    .track-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--purple); margin-bottom: 10px; }
+    .track-title { font-family: var(--serif); font-size: 26px; color: var(--dark); line-height: 1.2; margin-bottom: 10px; }
+    .track-desc { font-size: 13.5px; color: var(--gray); line-height: 1.65; }
+    .track-workshops { padding: 24px 24px 0; display: flex; flex-direction: column; gap: 12px; }
+    .workshop-item { display: flex; gap: 14px; align-items: flex-start; padding: 16px; border-radius: 8px; border: 1px solid var(--rule); background: white; transition: border-color 0.15s, box-shadow 0.15s; cursor: pointer; }
+    .workshop-item:hover { border-color: var(--purple); box-shadow: 0 4px 16px rgba(107,33,168,0.08); }
+    .workshop-icon { width: 38px; height: 38px; border-radius: 8px; background: var(--purple-soft); display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+    .workshop-title { font-size: 13.5px; font-weight: 600; color: var(--dark); margin-bottom: 3px; }
+    .workshop-desc { font-size: 12px; color: var(--gray); line-height: 1.5; }
+    .workshop-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 7px; }
+    .workshop-tag { font-size: 10px; color: var(--purple); background: var(--purple-pale); padding: 2px 8px; border-radius: 20px; font-weight: 600; }
+    .track-footer { padding: 20px 24px; margin-top: 24px; background: white; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; align-items: center; }
+    .track-footer-label { font-size: 11.5px; color: var(--gray); }
+    .track-footer-link { font-size: 13px; font-weight: 600; color: var(--purple); }
+
+    /* ─── FORMATS OVERVIEW ──────────────────────────────────── */
+    .formats { padding: 100px 80px; background: white; }
+    .formats-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 48px; }
+    .formats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+    .format-card { border-radius: 12px; border: 1.5px solid var(--rule); background: var(--off); overflow: hidden; transition: box-shadow 0.2s, transform 0.2s; cursor: pointer; }
+    .format-card:hover { box-shadow: 0 12px 40px rgba(107,33,168,0.12); transform: translateY(-3px); }
+    .format-top { padding: 26px 22px 20px; border-bottom: 1px solid var(--rule); background: white; }
+    .format-num { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: var(--purple); margin-bottom: 10px; }
+    .format-title { font-family: var(--serif); font-size: 19px; color: var(--dark); line-height: 1.25; margin-bottom: 10px; }
+    .format-modality { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; background: var(--purple-soft); color: var(--purple); padding: 4px 10px; border-radius: 20px; }
+    .format-body { padding: 18px 22px 22px; }
+    .format-desc { font-size: 12.5px; color: var(--gray); line-height: 1.65; margin-bottom: 14px; }
+    .format-icps { display: flex; flex-wrap: wrap; gap: 5px; }
+    .format-icp { font-size: 10.5px; color: var(--mid); background: white; border: 1px solid var(--rule); padding: 3px 9px; border-radius: 20px; }
+
+    /* ─── ECOSYSTEM HANDOFF ─────────────────────────────────── */
+    .handoff { padding: 100px 80px; background: var(--dark-2); color: white; }
+    .handoff-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+    .handoff .section-label { color: rgba(168,85,247,0.8); }
+    .handoff .section-label::before { background: var(--purple-light); }
+    .handoff .section-headline { color: white; }
+    .handoff-body { font-size: 15px; color: rgba(255,255,255,0.5); line-height: 1.85; margin-top: 16px; margin-bottom: 36px; }
+    .handoff-body strong { color: rgba(255,255,255,0.8); font-weight: 500; }
+    .handoff-paths { display: flex; flex-direction: column; gap: 16px; }
+    .handoff-path { border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); overflow: hidden; transition: border-color 0.2s; }
+    .handoff-path:hover { border-color: var(--purple-mid); }
+    .path-from { padding: 16px 20px 12px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .path-from-entity { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--purple-light); margin-bottom: 3px; }
+    .path-from-state { font-size: 12.5px; color: rgba(255,255,255,0.4); }
+    .path-arrow-row { padding: 10px 20px; display: flex; align-items: center; gap: 10px; background: rgba(107,33,168,0.1); }
+    .path-arrow-line { flex: 1; height: 1px; background: rgba(168,85,247,0.25); }
+    .path-arrow-icon { color: var(--purple-light); font-size: 16px; }
+    .path-to { padding: 12px 20px 16px; }
+    .path-to-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--purple); margin-bottom: 5px; }
+    .path-to-desc { font-size: 13px; color: rgba(255,255,255,0.65); line-height: 1.55; }
+    .handoff-note { margin-top: 28px; padding: 20px 24px; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; }
+    .handoff-note-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.3); margin-bottom: 6px; }
+    .handoff-note-text { font-size: 13px; color: rgba(255,255,255,0.45); line-height: 1.65; }
+    .handoff-note-text strong { color: rgba(255,255,255,0.7); }
+    .eco-map { display: flex; flex-direction: column; gap: 12px; }
+    .eco-entity { padding: 20px 22px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08); transition: border-color 0.2s; }
+    .eco-entity:hover { border-color: rgba(107,33,168,0.4); }
+    .eco-entity.active { background: rgba(107,33,168,0.2); border-color: var(--purple-mid); }
+    .eco-name { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--purple-light); margin-bottom: 3px; }
+    .eco-entity.active .eco-name { color: white; }
+    .eco-role { font-size: 12px; color: rgba(255,255,255,0.35); }
+    .eco-entity.active .eco-role { color: rgba(255,255,255,0.6); }
+    .eco-badge { margin-top: 8px; display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 600; color: var(--purple-light); background: rgba(168,85,247,0.12); padding: 3px 10px; border-radius: 20px; }
+
+    /* ─── BRIEF CTA ─────────────────────────────────────────── */
+    .brief-cta { background: var(--purple); padding: 100px 80px; text-align: center; }
+    .brief-cta .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-bottom: 20px; }
+    .brief-cta .headline { font-family: var(--serif); font-size: clamp(32px, 4vw, 52px); color: white; line-height: 1.2; max-width: 720px; margin: 0 auto 16px; }
+    .brief-cta .sub { font-size: 16px; color: rgba(255,255,255,0.6); max-width: 520px; margin: 0 auto 40px; line-height: 1.7; }
+    .btn-white { background: white; color: var(--purple); padding: 16px 36px; border-radius: 6px; font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; transition: transform 0.15s, box-shadow 0.15s; cursor: pointer; border: none; }
+    .btn-white:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,0.2); }
+    .brief-note { margin-top: 20px; font-size: 12px; color: rgba(255,255,255,0.3); }
+
+    /* ─── FOOTER ────────────────────────────────────────────── */
+    footer { background: var(--dark); color: rgba(255,255,255,0.4); padding: 40px 80px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; flex-wrap: wrap; gap: 16px; }
+    footer .logo { font-family: var(--serif); font-size: 15px; color: white; font-style: italic; }
+    footer .links { display: flex; gap: 24px; flex-wrap: wrap; }
+    footer .links a:hover { color: white; transition: color 0.15s; }
+    footer .os-note { font-size: 11px; color: rgba(255,255,255,0.2); letter-spacing: 0.06em; }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════
+     NAV
+══════════════════════════════════════════════════════ -->
+<nav class="nav">
+  <div class="nav-logo">
+    <div class="nav-logo-mark">BL</div>
+    <div class="nav-logo-text">
+      <strong>Brandformance Live</strong>
+      <a href="#" class="os-pill">Part of Brandformance OS ↗</a>
+    </div>
+  </div>
+  <ul class="nav-links">
+
+    <li>
+      <a href="#">Full Programme Curation <span class="chevron">▾</span></a>
+      <div class="dropdown">
+        <div class="dropdown-header">
+          <span>End-to-End Programme Design</span>
+          <a href="#">How it works →</a>
+        </div>
+        <div class="dd-grid">
+          <div class="dd-item featured">
+            <div>
+              <div class="dd-tag">Flagship offering</div>
+              <div class="dd-title">We own the entire experience</div>
+              <div class="dd-desc">From theme and objective through to speakers, narrative arc, format design, facilitation, and implementation. Live, hybrid, or online.</div>
+            </div>
+            <span class="dd-arrow">→</span>
+          </div>
+          <div class="dd-item">
+            <div class="dd-tag">External Events</div>
+            <div class="dd-title">Conference &amp; Summit Curation</div>
+            <div class="dd-desc">Theme-driven programme design for conferences, forums, and corporate summits.</div>
+          </div>
+          <div class="dd-item">
+            <div class="dd-tag">Internal Events</div>
+            <div class="dd-title">Brand &amp; Culture Activations</div>
+            <div class="dd-desc">End-to-end internal events — brand launches, culture activations, all-hands moments.</div>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <li>
+      <a href="#">For Your Event <span class="chevron">▾</span></a>
+      <div class="dropdown">
+        <div class="dropdown-header">
+          <span>Talent &amp; Expertise</span>
+          <a href="#">View all →</a>
+        </div>
+        <div class="dd-grid">
+          <div class="dd-item">
+            <div class="dd-tag">Thought Leadership</div>
+            <div class="dd-title">Keynotes &amp; Panels</div>
+            <div class="dd-desc">Curated speakers assessed for genuine depth and audience command.</div>
+          </div>
+          <div class="dd-item">
+            <div class="dd-tag">MC &amp; Moderation</div>
+            <div class="dd-title">Senior Moderation</div>
+            <div class="dd-desc">BFL-standard MCs who hold a room and drive real discourse.</div>
+          </div>
+          <div class="dd-item">
+            <div class="dd-tag">Interactive Sessions</div>
+            <div class="dd-title">Workshop Facilitation</div>
+            <div class="dd-desc">Facilitated breakouts and working sessions designed to convert insight into action before the room disperses.</div>
+          </div>
+          <div class="dd-item">
+            <div class="dd-tag">Capability</div>
+            <div class="dd-title">Speaker Coaching</div>
+            <div class="dd-desc">Prepare your speakers and panellists to command the room — not just fill it.</div>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <li>
+      <a href="#">For Your Organisation <span class="chevron">▾</span></a>
+      <div class="dropdown">
+        <div class="dropdown-header">
+          <span>Capability &amp; Activation</span>
+          <a href="#">View all →</a>
+        </div>
+        <div class="dd-grid">
+          <div class="dd-item">
+            <div class="dd-tag">Experiential Activation</div>
+            <div class="dd-title">Leadership &amp; Alignment</div>
+            <div class="dd-desc">Strategic alignment for organisations at inflection points.</div>
+          </div>
+          <div class="dd-item">
+            <div class="dd-tag">Growth &amp; Strategy</div>
+            <div class="dd-title">Design Thinking &amp; Business Modelling</div>
+            <div class="dd-desc">Methodology-based capability built on Brandformance IP.</div>
+          </div>
+          <hr class="dd-divider"/>
+          <div class="dd-section-label">Communication &amp; Presence</div>
+          <div class="dd-item">
+            <div class="dd-tag">Capability Workshop</div>
+            <div class="dd-title">Pitch Building</div>
+            <div class="dd-desc">Structured frameworks for investor, partner, and market narratives.</div>
+          </div>
+          <div class="dd-item">
+            <div class="dd-tag">Capability Workshop</div>
+            <div class="dd-title">Emotive Storytelling &amp; Presentation</div>
+            <div class="dd-desc">Command a room, a screen, or a stage with genuine authority.</div>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <li>
+      <a href="#">Our Work <span class="chevron">▾</span></a>
+      <div class="dropdown dd-wide">
+        <div class="dropdown-header">
+          <span>Case Studies &amp; Clients</span>
+          <a href="#">See all work →</a>
+        </div>
+        <div class="dd-grid" style="grid-template-columns: 1fr 1fr 1fr;">
+          <div class="dd-case-featured" style="grid-column: 1 / -1;">
+            <div class="dd-case-featured-img"></div>
+            <div class="dd-case-featured-body">
+              <div class="dd-case-type">External Conference · Programme Architecture</div>
+              <div class="dd-case-title">GITEX Global — World's Largest Tech Event</div>
+              <div class="dd-case-desc">Full programme curation across thought leadership, panels, and facilitated sessions for 180,000+ attendees. Narrative design, speaker curation, and day-of delivery.</div>
+            </div>
+            <span class="dd-arrow" style="padding-right:18px;">→</span>
+          </div>
+          <div class="dd-case-item">
+            <div class="dd-case-type">Conference · Regional</div>
+            <div class="dd-case-title">GITEX Africa</div>
+            <div class="dd-case-desc">Programme curation and MC services for Africa's fastest-growing tech summit.</div>
+          </div>
+          <div class="dd-case-item">
+            <div class="dd-case-type">Summit · Thought Leadership</div>
+            <div class="dd-case-title">AI in Africa</div>
+            <div class="dd-case-desc">Narrative architecture and speaker programme for the continent's leading AI summit.</div>
+          </div>
+          <div class="dd-case-item">
+            <div class="dd-case-type">Internal Activation · Energy Sector</div>
+            <div class="dd-case-title">EDF</div>
+            <div class="dd-case-desc">Internal brand activation and leadership alignment for a global energy organisation.</div>
+          </div>
+        </div>
+      </div>
+    </li>
+
+    <li><a href="#">Our Philosophy</a></li>
+    <li><a href="#">Thinking</a></li>
+    <li><a href="#" class="nav-cta">Brief Us →</a></li>
+  </ul>
+</nav>
+
+
+<!-- ══════════════════════════════════════════════════════
+     HERO
+══════════════════════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-left">
+    <p class="hero-eyebrow">The Human Engagement Layer — Live · Hybrid · Online</p>
+    <h1 class="hero-headline">
+      Your event is either<br>
+      something audiences<br>
+      <span class="hl">talk about.</span><br>
+      Or something they forget.
+    </h1>
+    <p class="hero-sub">
+      BFL curates and implements the entire programme — from theme and speaker selection through to facilitation and delivery.
+      <strong>Not a bureau. Not a vendor. A partner that owns the experience.</strong>
+    </p>
+    <div class="hero-actions">
+      <a href="#" class="btn-primary">Brief Us →</a>
+      <a href="#" class="btn-ghost">See how curation works →</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-photo"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-caption">
+      <div class="cap-label">Full Programme Curation</div>
+      <div class="cap-text">"From theme and objective through to the moment the room shifts."</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════
+     TRUST BAR
+══════════════════════════════════════════════════════ -->
+<div class="trust-bar">
+  <div class="trust-item lit">Live · Hybrid · Online</div>
+  <div class="trust-div"></div>
+  <div class="trust-item">End-to-End Curation</div>
+  <div class="trust-div"></div>
+  <div class="trust-item">Outcome-Defined</div>
+  <div class="trust-div"></div>
+  <div class="trust-item">Senior Practitioners Only</div>
+  <div class="trust-div"></div>
+  <div class="trust-item">Part of Brandformance OS</div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     CLIENT LOGOS
+══════════════════════════════════════════════════════ -->
+<div class="clients">
+  <p class="clients-label">Trusted by organisers and organisations across Africa and the Middle East</p>
+  <div class="clients-row">
+    <div class="client-logo">
+      <div class="client-logo-wrap">
+        <div class="client-logo-name">GITEX Global</div>
+        <div class="client-logo-sub">Dubai World Trade Centre</div>
+      </div>
+    </div>
+    <div class="client-logo">
+      <div class="client-logo-wrap">
+        <div class="client-logo-name">GITEX Africa</div>
+        <div class="client-logo-sub">Marrakech</div>
+      </div>
+    </div>
+    <div class="client-logo">
+      <div class="client-logo-wrap">
+        <div class="client-logo-name">AI in Africa</div>
+        <div class="client-logo-sub">Summit Series</div>
+      </div>
+    </div>
+    <div class="client-logo">
+      <div class="client-logo-wrap">
+        <div class="client-logo-name">EDF</div>
+        <div class="client-logo-sub">Internal Activation</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════
+     WHAT DO YOU NEED
+══════════════════════════════════════════════════════ -->
+<section class="needs">
+  <div class="needs-intro">
+    <p class="section-label">Find your starting point</p>
+    <h2 class="section-headline">What do you need?</h2>
+    <p class="section-sub">Every BFL engagement starts with a defined outcome. Choose the context that fits — whether you need one element or someone to own the whole thing.</p>
+  </div>
+  <div class="needs-grid">
+
+    <div class="needs-card curation-card">
+      <div>
+        <div class="needs-icon">🎬</div>
+        <div class="needs-format-label">Full Programme Curation</div>
+        <div class="needs-quote">"I need someone to own the entire event experience."</div>
+        <div class="needs-desc">From theme development and narrative architecture through to speaker curation, format design, facilitation, and implementation. BFL owns the brief end-to-end — external conference or internal activation.</div>
+        <a href="#" class="needs-link">See how curation works →</a>
+      </div>
+      <div class="curation-examples">
+        <div class="curation-example">
+          <div class="ce-tag">External Conference</div>
+          <div class="ce-title">"The influence of AI on organisations, people, and work"</div>
+          <div class="ce-desc">BFL develops the narrative arc, curates the speakers and panellists, briefs the MC, designs the format, and manages delivery.</div>
+        </div>
+        <div class="curation-example">
+          <div class="ce-tag">Internal Brand Activation</div>
+          <div class="ce-title">Brand activation for 250 employees</div>
+          <div class="ce-desc">BFL designs the full-day programme — from the opening moment through to the activation session that closes the gap between brand promise and lived culture.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="needs-card">
+      <div class="needs-icon">🎤</div>
+      <div class="needs-format-label">For Your Event</div>
+      <div class="needs-quote">"My event needs intellectual firepower."</div>
+      <div class="needs-desc">Curated keynotes, panels, senior moderation, and facilitated breakouts that elevate your conference. We supply the talent and hold the standard.</div>
+      <a href="#" class="needs-link">Thought Leadership &amp; MC →</a>
+    </div>
+
+    <div class="needs-card">
+      <div class="needs-icon">⚡</div>
+      <div class="needs-format-label">For Your Organisation</div>
+      <div class="needs-quote">"My team needs capability they'll actually use."</div>
+      <div class="needs-desc">Design thinking, business modelling, pitch building, and presentation coaching built on Brandformance IP — delivered by practitioners, not facilitators with credentials.</div>
+      <a href="#" class="needs-link">Capability Workshops →</a>
+    </div>
+
+    <div class="needs-card ecosystem-card">
+      <div>
+        <div class="needs-icon">🔗</div>
+        <div class="needs-format-label">Already in the Ecosystem</div>
+        <div class="needs-quote">"We've worked with .frank or GritFuel and need to activate what we've built."</div>
+        <div class="needs-desc">If your positioning is defined or your acquisition engine is running, BFL is the layer that makes strategy visible — with your team, your investors, your market.</div>
+        <a href="#" class="needs-link">See how the handoff works →</a>
+      </div>
+      <div>
+        <div class="chain-item">
+          <div class="chain-from">.frank</div>
+          <div class="chain-arrow">→</div>
+          <div class="chain-to">Strategy defined. BFL activates it with your leadership team, your pitch, your public presence.</div>
+        </div>
+        <div class="chain-item">
+          <div class="chain-from">GritFuel</div>
+          <div class="chain-arrow">→</div>
+          <div class="chain-to">Execution running. BFL builds the human authority that makes performance marketing compound.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════
+     PROGRAMME CURATION — FLAGSHIP
+══════════════════════════════════════════════════════ -->
+<section class="curation">
+  <div class="curation-top">
+    <div>
+      <p class="section-label">Programme Curation</p>
+      <h2 class="section-headline" style="color:white; font-size:clamp(38px,4.5vw,58px);">We don't just supply talent.<br>We own the experience.</h2>
+      <p class="curation-intro">
+        Most event organisers are left assembling the pieces — a speaker from one bureau, an MC from another, a facilitator from somewhere else. Nobody owns the whole.
+        <strong>BFL does.</strong> Give us a theme and an objective and we curate and implement the entire programme — narrative architecture, speaker selection, format design, moderation, facilitation, and delivery.
+      </p>
+      <div class="curation-what-we-own">
+        <div class="cwwo-label">What BFL owns</div>
+        <div class="cwwo-grid">
+          <div class="cwwo-item"><div class="cwwo-dot"></div><div class="cwwo-text">Theme &amp; narrative architecture</div></div>
+          <div class="cwwo-item"><div class="cwwo-dot"></div><div class="cwwo-text">Speaker &amp; facilitator curation</div></div>
+          <div class="cwwo-item"><div class="cwwo-dot"></div><div class="cwwo-text">Programme structure &amp; format design</div></div>
+          <div class="cwwo-item"><div class="cwwo-dot"></div><div class="cwwo-text">MC &amp; moderation brief</div></div>
+          <div class="cwwo-item"><div class="cwwo-dot"></div><div class="cwwo-text">Breakout &amp; activation sessions</div></div>
+          <div class="cwwo-item"><div class="cwwo-dot"></div><div class="cwwo-text">Production brief &amp; coordination</div></div>
+          <div class="cwwo-item"><div class="cwwo-dot"></div><div class="cwwo-text">Live facilitation &amp; day-of management</div></div>
+          <div class="cwwo-item"><div class="cwwo-dot"></div><div class="cwwo-text">Post-event outcome capture</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="curation-right">
+      <blockquote class="curation-statement">
+        "Your event programme is either something audiences talk about or something they forget. The difference is never the venue. It's whether someone owned the intellectual design."
+      </blockquote>
+      <div class="curation-modalities">
+        <span class="modality-tag">Live Events</span>
+        <span class="modality-tag">Hybrid Conferences</span>
+        <span class="modality-tag">Online Summits</span>
+        <span class="modality-tag">Internal Activations</span>
+        <span class="modality-tag">External Conferences</span>
+        <span class="modality-tag">Brand Launches</span>
+      </div>
+      <a href="#" class="btn-curation">Brief a Programme →</a>
+    </div>
+  </div>
+
+  <div class="curation-scenarios">
+    <div class="scenario scenario-1">
+      <div class="scenario-header">
+        <div class="scenario-type">External Conference · Curated by BFL</div>
+        <div class="scenario-title">The influence of AI on organisations, people, and their work</div>
+        <div class="scenario-theme">A two-day summit for 400 senior leaders across technology and financial sectors</div>
+      </div>
+      <div class="scenario-body">
+        <div class="scenario-what-label">What BFL built</div>
+        <div class="scenario-elements">
+          <div class="scenario-el">Developed the narrative arc across three acts: disruption, adaptation, and human advantage</div>
+          <div class="scenario-el">Curated 12 speakers and panellists assessed for intellectual credibility and thematic fit — not availability</div>
+          <div class="scenario-el">Designed and briefed the MC to drive connective tissue between sessions, not just manage transitions</div>
+          <div class="scenario-el">Built two facilitated breakout formats to convert insight into action before the room dispersed</div>
+          <div class="scenario-el">Managed full production brief and day-of delivery as a single point of accountability</div>
+        </div>
+        <div class="scenario-footer">
+          <div class="scenario-for">For: <strong>Conference Organisers · Tech Forums · Corporate Summits</strong></div>
+          <a href="#" class="scenario-link">Brief this format →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="scenario scenario-2">
+      <div class="scenario-header">
+        <div class="scenario-type">Internal Brand Activation · Curated by BFL</div>
+        <div class="scenario-title">Full-day brand activation for 250 employees</div>
+        <div class="scenario-theme">Closing the gap between the brand we say we are and how we show up every day</div>
+      </div>
+      <div class="scenario-body">
+        <div class="scenario-what-label">What BFL built</div>
+        <div class="scenario-elements">
+          <div class="scenario-el">Designed the full-day programme arc — from CEO opening moment through to team-level activation sessions</div>
+          <div class="scenario-el">Curated the facilitation team across three parallel activation tracks, each with a defined behavioural output</div>
+          <div class="scenario-el">Built the emotive storytelling framework used by leadership to open and close the day with genuine authority</div>
+          <div class="scenario-el">Designed interactive formats that translated brand principles into team-level decisions and habits</div>
+          <div class="scenario-el">Delivered post-event synthesis capturing what shifted — and what the organisation needs to hold next</div>
+        </div>
+        <div class="scenario-footer">
+          <div class="scenario-for">For: <strong>Internal Comms · People &amp; Culture · CEO-Led Initiatives</strong></div>
+          <a href="#" class="scenario-link">Brief this format →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════
+     OUR PHILOSOPHY (fka The BFL Standard)
+══════════════════════════════════════════════════════ -->
+<section class="standard">
+  <div class="standard-inner">
+    <div>
+      <p class="section-label">Our Philosophy</p>
+      <h2 class="section-headline">Not a bureau.<br>A curation built<br>to a standard.</h2>
+      <p class="section-sub" style="margin-bottom:0;">Every facilitator, speaker, and moderator is assessed against the same criteria: genuine depth, contextual fit, and the credibility to hold a room — or a screen. Whether we're supplying one element or owning the entire programme.</p>
+      <div class="standard-quote-block">
+        <blockquote class="standard-quote">
+          "Every engagement, regardless of modality, is designed to leave something behind: a shift in thinking, a capability acquired, a credibility established."
+        </blockquote>
+      </div>
+    </div>
+    <div class="standard-pillars">
+      <div class="standard-pillar">
+        <div class="standard-pillar-num">01 — EXPERTISE</div>
+        <div class="standard-pillar-title">Senior expertise, deliberately curated</div>
+        <div class="standard-pillar-body">BFL deploys senior experts selected for intellectual credibility, contextual fit, and audience command. Assessed against a standard — not aggregated for volume.</div>
+      </div>
+      <div class="standard-pillar">
+        <div class="standard-pillar-num">02 — OUTCOME</div>
+        <div class="standard-pillar-title">Every format serves a defined outcome</div>
+        <div class="standard-pillar-body">We never accept a brief without knowing what it is designed to produce. The format follows the outcome. The modality follows the context.</div>
+      </div>
+      <div class="standard-pillar">
+        <div class="standard-pillar-num">03 — HUMAN</div>
+        <div class="standard-pillar-title">Human engagement as the differentiator</div>
+        <div class="standard-pillar-body">High interaction, genuine facilitation, intellectual rigour. Live, hybrid, or online — the standard holds. The measure: did something shift?</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════
+     TESTIMONIALS
+══════════════════════════════════════════════════════ -->
+<section class="testimonials">
+  <div class="testimonials-header">
+    <p class="section-label">What clients say</p>
+    <h2 class="section-headline">The standard, in their words.</h2>
+  </div>
+  <div class="testimonials-grid">
+    <div class="testi-card">
+      <div class="testi-quote">BFL doesn't just fill a programme — they architect an experience. The narrative coherence across two days was something we'd never achieved before. Our attendees still talk about it.</div>
+      <div class="testi-divider"></div>
+      <div class="testi-name">[Name], Programme Director</div>
+      <div class="testi-role">Senior Leadership, Conference Organiser</div>
+      <span class="testi-client-tag">GITEX Global</span>
+    </div>
+    <div class="testi-card">
+      <div class="testi-quote">What struck me was the ownership. There was one person who understood the brief, the room, and the outcome — and held all three in tension for the entire day. That's rare.</div>
+      <div class="testi-divider"></div>
+      <div class="testi-name">[Name], Chief People Officer</div>
+      <div class="testi-role">People &amp; Culture Leadership</div>
+      <span class="testi-client-tag">Internal Activation</span>
+    </div>
+    <div class="testi-card">
+      <div class="testi-quote">The workshop didn't just teach frameworks. It changed how we think. Three months later, my team still reference the design thinking principles in how they approach problems.</div>
+      <div class="testi-divider"></div>
+      <div class="testi-name">[Name], Head of Innovation</div>
+      <div class="testi-role">Corporate Innovation Team</div>
+      <span class="testi-client-tag">Capability Workshop</span>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════
+     CAPABILITY WORKSHOPS
+══════════════════════════════════════════════════════ -->
+<section class="capability">
+  <div class="capability-header">
+    <div>
+      <p class="section-label">Capability Workshops</p>
+      <h2 class="section-headline">IP-led. Practitioner-delivered.<br>Behaviour-shifting.</h2>
+    </div>
+    <p class="section-sub">Two distinct tracks — one that builds how your team thinks, one that builds how they show up. Both grounded in Brandformance expertise, both delivered by people who've done the work.</p>
+  </div>
+  <div class="capability-tracks">
+    <div class="track">
+      <div class="track-header">
+        <div class="track-label">Track 01</div>
+        <div class="track-title">Growth &amp; Strategy Capability</div>
+        <div class="track-desc">Methodology-based programmes that build the frameworks your team thinks with — applied to real commercial challenges, not classroom exercises.</div>
+      </div>
+      <div class="track-workshops">
+        <div class="workshop-item">
+          <div class="workshop-icon">🔍</div>
+          <div>
+            <div class="workshop-title">Design Thinking for Business</div>
+            <div class="workshop-desc">A structured problem-solving methodology applied to real organisational challenges. Builds the capacity to find the right problem before jumping to solutions.</div>
+            <div class="workshop-tags"><span class="workshop-tag">Teams</span><span class="workshop-tag">Leadership</span><span class="workshop-tag">1–2 Days</span></div>
+          </div>
+        </div>
+        <div class="workshop-item">
+          <div class="workshop-icon">📊</div>
+          <div>
+            <div class="workshop-title">Business Model Design &amp; Innovation</div>
+            <div class="workshop-desc">How organisations create, deliver, and capture value — built for teams navigating growth, transition, or market entry.</div>
+            <div class="workshop-tags"><span class="workshop-tag">Scale-ups</span><span class="workshop-tag">Founders</span><span class="workshop-tag">Cohorts</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="track-footer">
+        <span class="track-footer-label">For teams, accelerator cohorts, and portfolio companies</span>
+        <a href="#" class="track-footer-link">Brief this track →</a>
+      </div>
+    </div>
+
+    <div class="track">
+      <div class="track-header">
+        <div class="track-label">Track 02</div>
+        <div class="track-title">Communication &amp; Presence</div>
+        <div class="track-desc">How your leaders, founders, and spokespeople show up — in a pitch room, on a stage, or in front of a camera. The content is defined. Now it needs to land.</div>
+      </div>
+      <div class="track-workshops">
+        <div class="workshop-item">
+          <div class="workshop-icon">🎯</div>
+          <div>
+            <div class="workshop-title">Pitch Building</div>
+            <div class="workshop-desc">Structured frameworks for investor, partner, and market narratives. From the logic of the argument to the language it lives in.</div>
+            <div class="workshop-tags"><span class="workshop-tag">Founders</span><span class="workshop-tag">Fundraising</span><span class="workshop-tag">GTM</span></div>
+          </div>
+        </div>
+        <div class="workshop-item">
+          <div class="workshop-icon">🎭</div>
+          <div>
+            <div class="workshop-title">Emotive Storytelling</div>
+            <div class="workshop-desc">The architecture of a story that moves people — not just informs them. How to build narrative tension and leave something behind in a room.</div>
+            <div class="workshop-tags"><span class="workshop-tag">Leaders</span><span class="workshop-tag">Conference Speakers</span></div>
+          </div>
+        </div>
+        <div class="workshop-item">
+          <div class="workshop-icon">🎙️</div>
+          <div>
+            <div class="workshop-title">Presentation Coaching</div>
+            <div class="workshop-desc">One-on-one or small group coaching on how to own a room, manage nerves, and deliver with authority — live, on camera, or on stage.</div>
+            <div class="workshop-tags"><span class="workshop-tag">Individual</span><span class="workshop-tag">Small Group</span><span class="workshop-tag">Ongoing</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="track-footer">
+        <span class="track-footer-label">For founders, senior leaders, and conference speakers</span>
+        <a href="#" class="track-footer-link">Brief this track →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════
+     FORMATS OVERVIEW
+══════════════════════════════════════════════════════ -->
+<section class="formats">
+  <div class="formats-header">
+    <div>
+      <p class="section-label">How we show up</p>
+      <h2 class="section-headline">Five formats.<br>One standard.</h2>
+    </div>
+    <p style="font-size:14px; color:var(--gray); max-width:280px; line-height:1.7; text-align:right;">All formats available live, hybrid, or online. Modality is a delivery decision — outcome is non-negotiable.</p>
+  </div>
+  <div class="formats-grid">
+    <div class="format-card">
+      <div class="format-top">
+        <div class="format-num">FORMAT 01</div>
+        <div class="format-title">Full Programme Curation</div>
+        <span class="format-modality">🎬 End-to-End</span>
+      </div>
+      <div class="format-body">
+        <p class="format-desc">We own the entire experience — theme, speakers, format design, facilitation, delivery.</p>
+        <div class="format-icps"><span class="format-icp">Conferences</span><span class="format-icp">Internal Events</span></div>
+      </div>
+    </div>
+    <div class="format-card">
+      <div class="format-top">
+        <div class="format-num">FORMAT 02</div>
+        <div class="format-title">Thought Leadership</div>
+        <span class="format-modality">🎤 Live · Hybrid</span>
+      </div>
+      <div class="format-body">
+        <p class="format-desc">Keynotes, panels, and curated speaker programmes. Every speaker assessed against BFL standards.</p>
+        <div class="format-icps"><span class="format-icp">Organisers</span><span class="format-icp">Corporates</span></div>
+      </div>
+    </div>
+    <div class="format-card">
+      <div class="format-top">
+        <div class="format-num">FORMAT 03</div>
+        <div class="format-title">MC &amp; Moderation</div>
+        <span class="format-modality">🎙️ Live · Hybrid</span>
+      </div>
+      <div class="format-body">
+        <p class="format-desc">Senior MCs who hold a room and drive real discourse — not just manage time and transitions.</p>
+        <div class="format-icps"><span class="format-icp">Conferences</span><span class="format-icp">Forums</span></div>
+      </div>
+    </div>
+    <div class="format-card">
+      <div class="format-top">
+        <div class="format-num">FORMAT 04</div>
+        <div class="format-title">Experiential Activation</div>
+        <span class="format-modality">⚡ All Modalities</span>
+      </div>
+      <div class="format-body">
+        <p class="format-desc">Leadership alignment at inflection points. The gap between what is stated and how the organisation operates — closed.</p>
+        <div class="format-icps"><span class="format-icp">Corporates</span><span class="format-icp">NGOs</span></div>
+      </div>
+    </div>
+    <div class="format-card">
+      <div class="format-top">
+        <div class="format-num">FORMAT 05</div>
+        <div class="format-title">Capability Workshops</div>
+        <span class="format-modality">🧠 All Modalities</span>
+      </div>
+      <div class="format-body">
+        <p class="format-desc">Growth &amp; Strategy and Communication &amp; Presence — two tracks, practitioner-delivered.</p>
+        <div class="format-icps"><span class="format-icp">Accelerators</span><span class="format-icp">VCs</span><span class="format-icp">L&amp;D</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════
+     ECOSYSTEM HANDOFF
+══════════════════════════════════════════════════════ -->
+<section class="handoff">
+  <div class="handoff-inner">
+    <div>
+      <p class="section-label">Already in the ecosystem?</p>
+      <h2 class="section-headline" style="color:white;">BFL is where<br>strategy becomes<br>visible.</h2>
+      <p class="handoff-body">
+        Brandformance Live is not a standalone events business. It is the human layer of an integrated growth system.
+        <strong>If your strategy is defined or your execution is running, BFL is the layer that makes it real</strong> — with your team, your investors, in the rooms that matter.
+      </p>
+      <div class="handoff-paths">
+        <div class="handoff-path">
+          <div class="path-from">
+            <div class="path-from-entity">.frank → BFL</div>
+            <div class="path-from-state">Your positioning is locked. Your commercial logic is clear.</div>
+          </div>
+          <div class="path-arrow-row">
+            <div class="path-arrow-line"></div>
+            <div class="path-arrow-icon">→</div>
+            <div class="path-arrow-line"></div>
+          </div>
+          <div class="path-to">
+            <div class="path-to-label">BFL activates</div>
+            <div class="path-to-desc">Pitch building to take the narrative into investor rooms. Experiential activation to embed the strategy with your leadership team. Presentation coaching to make sure it lands.</div>
+          </div>
+        </div>
+        <div class="handoff-path">
+          <div class="path-from">
+            <div class="path-from-entity">GritFuel → BFL</div>
+            <div class="path-from-state">Your acquisition engine is running. Performance is compounding.</div>
+          </div>
+          <div class="path-arrow-row">
+            <div class="path-arrow-line"></div>
+            <div class="path-arrow-icon">→</div>
+            <div class="path-arrow-line"></div>
+          </div>
+          <div class="path-to">
+            <div class="path-to-label">BFL builds the authority layer</div>
+            <div class="path-to-desc">Thought leadership and senior presence at the events where your market pays attention. The human credibility that makes performance marketing compound.</div>
+          </div>
+        </div>
+      </div>
+      <div class="handoff-note">
+        <div class="handoff-note-label">New to Brandformance?</div>
+        <div class="handoff-note-text"><strong>Any layer can be the first touchpoint.</strong> A BFL engagement that surfaces a strategic need routes to .frank. One that reveals an execution gap goes to GritFuel. The system governs — so you always end up in the right place.</div>
+      </div>
+    </div>
+    <div class="eco-map">
+      <div class="eco-entity"><div class="eco-name">Brandformance OS</div><div class="eco-role">Governing Intelligence — System Layer</div></div>
+      <div class="eco-entity"><div class="eco-name">.frank</div><div class="eco-role">Strategic Definition — Positioning &amp; GTM</div></div>
+      <div class="eco-entity"><div class="eco-name">GritFuel</div><div class="eco-role">Execution Layer — Performance Marketing</div></div>
+      <div class="eco-entity active"><div class="eco-name">Brandformance Live</div><div class="eco-role">Human Engagement — Live · Hybrid · Online</div><div class="eco-badge">★ You are here</div></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════
+     BRIEF CTA
+══════════════════════════════════════════════════════ -->
+<section class="brief-cta">
+  <p class="eyebrow">Every engagement starts with a defined outcome</p>
+  <h2 class="headline">Brief us. We'll tell you whether we're the right fit.</h2>
+  <p class="sub">We don't accept briefs without clarity on what they're designed to produce. Tell us what you're working toward — one element, or the whole programme.</p>
+  <a href="#" class="btn-white">Start a Brief →</a>
+  <p class="brief-note">No generic enquiry forms. No holding pages. A real conversation about your outcome.</p>
+</section>
+
+
+<!-- ══════════════════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════════════════ -->
+<footer>
+  <div class="logo">Brandformance Live</div>
+  <div class="links">
+    <a href="#">Full Programme Curation</a>
+    <a href="#">For Your Event</a>
+    <a href="#">For Your Organisation</a>
+    <a href="#">Our Work</a>
+    <a href="#">Our Philosophy</a>
+    <a href="#">Thinking</a>
+    <a href="#">Brief Us</a>
+  </div>
+  <div class="os-note">Part of Brandformance OS · One system. Four layers.</div>
+</footer>
+
+</body>
+</html>
